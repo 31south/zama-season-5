@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/components/Grid.tsx","./src/components/PlacementGrid.tsx","./src/lib/abi.ts","./src/lib/battleship.ts","./src/lib/board.ts","./src/lib/config.ts","./src/lib/fhe.ts","./src/lib/storage.ts","./vite.config.ts"],"version":"5.9.3"}
