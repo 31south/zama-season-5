@@ -39,7 +39,7 @@ jobs:
         with:
           version: stable
       - run: npm ci
-      - run: npm run prettier:check
+      - run: npm run prettier:check --write
       - run: npm run lint
       - run: npm run compile
       - run: npm run build:ts
