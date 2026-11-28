@@ -11,9 +11,7 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   });
 
   console.log(`ConfidentialBattleship contract: `, deployedBattleship.address);
-  console.log(
-    `Next step: set VITE_CONTRACT_ADDRESS=${deployedBattleship.address} in frontend/.env`,
-  );
+  console.log(`Next step: set VITE_CONTRACT_ADDRESS=${deployedBattleship.address} in frontend/.env`);
 };
 export default func;
 func.id = "deploy_confidentialBattleship"; // id required to prevent reexecution

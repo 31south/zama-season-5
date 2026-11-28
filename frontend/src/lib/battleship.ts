@@ -1,13 +1,7 @@
 /**
  * Ethers v6 wrapper around the ConfidentialBattleship contract.
  */
-import {
-  Contract,
-  type ContractRunner,
-  type Provider,
-  type Signer,
-  type TransactionReceipt,
-} from "ethers";
+import { Contract, type ContractRunner, type Provider, type Signer, type TransactionReceipt } from "ethers";
 import { BATTLESHIP_ABI, type PhaseValue } from "./abi";
 import { CONTRACT_ADDRESS } from "./config";
 
@@ -37,13 +31,9 @@ export function getContract(runner: ContractRunner): Contract {
 }
 
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
-export const isZeroAddress = (a: string) =>
-  !a || a.toLowerCase() === ZERO_ADDRESS;
+export const isZeroAddress = (a: string) => !a || a.toLowerCase() === ZERO_ADDRESS;
 
-export async function fetchGame(
-  provider: Provider,
-  gameId: bigint,
-): Promise<GameState> {
+export async function fetchGame(provider: Provider, gameId: bigint): Promise<GameState> {
   const contract = getContract(provider);
   const g = await contract.getGame(gameId);
   return {
@@ -71,22 +61,16 @@ export async function fetchHandles(
 ): Promise<GameHandles> {
   const contract = getContract(provider);
   const overrides = blockTag !== undefined ? { blockTag } : {};
-  const zero =
-    "0x0000000000000000000000000000000000000000000000000000000000000000";
-  const [myBoard, myFleetValid, opponentFleetValid, myHits, opponentHits, lastShotHit, winnerCode] =
-    await Promise.all([
-      me ? contract.getBoard(gameId, me, overrides) : Promise.resolve(zero),
-      me ? contract.getFleetValid(gameId, me, overrides) : Promise.resolve(zero),
-      opponent
-        ? contract.getFleetValid(gameId, opponent, overrides)
-        : Promise.resolve(zero),
-      me ? contract.getHits(gameId, me, overrides) : Promise.resolve(zero),
-      opponent
-        ? contract.getHits(gameId, opponent, overrides)
-        : Promise.resolve(zero),
-      contract.getLastShotHit(gameId, overrides),
-      contract.getWinnerCode(gameId, overrides),
-    ]);
+  const zero = "0x0000000000000000000000000000000000000000000000000000000000000000";
+  const [myBoard, myFleetValid, opponentFleetValid, myHits, opponentHits, lastShotHit, winnerCode] = await Promise.all([
+    me ? contract.getBoard(gameId, me, overrides) : Promise.resolve(zero),
+    me ? contract.getFleetValid(gameId, me, overrides) : Promise.resolve(zero),
+    opponent ? contract.getFleetValid(gameId, opponent, overrides) : Promise.resolve(zero),
+    me ? contract.getHits(gameId, me, overrides) : Promise.resolve(zero),
+    opponent ? contract.getHits(gameId, opponent, overrides) : Promise.resolve(zero),
+    contract.getLastShotHit(gameId, overrides),
+    contract.getWinnerCode(gameId, overrides),
+  ]);
   return {
     myBoard: myBoard as string,
     myFleetValid: myFleetValid as string,
@@ -135,11 +119,7 @@ export async function placeFleet(
  * Fire at a cell. Returns the receipt so the caller can read `lastShotHit`
  * pinned to that block (the handle then provably belongs to this shot).
  */
-export async function fire(
-  signer: Signer,
-  gameId: bigint,
-  cell: number,
-): Promise<TransactionReceipt> {
+export async function fire(signer: Signer, gameId: bigint, cell: number): Promise<TransactionReceipt> {
   const contract = getContract(signer);
   const tx = await contract.fire(gameId, cell);
   return tx.wait();
@@ -152,11 +132,7 @@ export async function finalizeGame(
   decryptionProof: string,
 ): Promise<void> {
   const contract = getContract(signer);
-  const tx = await contract.finalizeGame(
-    gameId,
-    abiEncodedCleartexts,
-    decryptionProof,
-  );
+  const tx = await contract.finalizeGame(gameId, abiEncodedCleartexts, decryptionProof);
   await tx.wait();
 }
 

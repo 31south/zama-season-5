@@ -12,13 +12,7 @@ function key(kind: string, chainId: number, contract: string, gameId: string, ad
   return `cb:${kind}:${chainId}:${contract.toLowerCase()}:${gameId}:${address.toLowerCase()}`;
 }
 
-export function saveFleetMask(
-  chainId: number,
-  contract: string,
-  gameId: string,
-  address: string,
-  mask: bigint,
-): void {
+export function saveFleetMask(chainId: number, contract: string, gameId: string, address: string, mask: bigint): void {
   try {
     localStorage.setItem(key("fleet", chainId, contract, gameId, address), mask.toString(10));
   } catch {
@@ -26,12 +20,7 @@ export function saveFleetMask(
   }
 }
 
-export function loadFleetMask(
-  chainId: number,
-  contract: string,
-  gameId: string,
-  address: string,
-): bigint | null {
+export function loadFleetMask(chainId: number, contract: string, gameId: string, address: string): bigint | null {
   try {
     const raw = localStorage.getItem(key("fleet", chainId, contract, gameId, address));
     return raw ? BigInt(raw) : null;
@@ -51,21 +40,13 @@ export function saveShotRecord(
   record: ShotRecord,
 ): void {
   try {
-    localStorage.setItem(
-      key("shots", chainId, contract, gameId, address),
-      JSON.stringify(record),
-    );
+    localStorage.setItem(key("shots", chainId, contract, gameId, address), JSON.stringify(record));
   } catch {
     // ignore
   }
 }
 
-export function loadShotRecord(
-  chainId: number,
-  contract: string,
-  gameId: string,
-  address: string,
-): ShotRecord {
+export function loadShotRecord(chainId: number, contract: string, gameId: string, address: string): ShotRecord {
   try {
     const raw = localStorage.getItem(key("shots", chainId, contract, gameId, address));
     return raw ? (JSON.parse(raw) as ShotRecord) : {};

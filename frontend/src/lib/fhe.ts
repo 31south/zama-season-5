@@ -21,8 +21,7 @@ async function loadSdk() {
   return import("@zama-fhe/relayer-sdk/web");
 }
 
-export const ZERO_HANDLE =
-  "0x0000000000000000000000000000000000000000000000000000000000000000";
+export const ZERO_HANDLE = "0x0000000000000000000000000000000000000000000000000000000000000000";
 
 export function isZeroHandle(handle: string | null | undefined): boolean {
   return !handle || handle.toLowerCase() === ZERO_HANDLE;
@@ -129,8 +128,7 @@ export async function publicDecryptWithProof(
 }> {
   const instance = await getFheInstance(chainId);
   const res = await instance.publicDecrypt([handle]);
-  const value = res.clearValues[normalize(handle) as `0x${string}`] ??
-    Object.values(res.clearValues)[0];
+  const value = res.clearValues[normalize(handle) as `0x${string}`] ?? Object.values(res.clearValues)[0];
   if (value !== undefined) publicValueCache.set(normalize(handle), value);
   return {
     value,
@@ -167,19 +165,12 @@ async function getUserSession(
   const keypair = instance.generateKeypair();
   const startTimestamp = Math.floor(Date.now() / 1000);
   const durationDays = 1;
-  const eip712 = instance.createEIP712(
-    keypair.publicKey,
-    [contractAddress],
-    startTimestamp,
-    durationDays,
-  );
+  const eip712 = instance.createEIP712(keypair.publicKey, [contractAddress], startTimestamp, durationDays);
   // ethers adds the EIP712Domain type itself; pass only the request type.
   const signature = await signer.signTypedData(
     eip712.domain,
     {
-      UserDecryptRequestVerification: [
-        ...eip712.types.UserDecryptRequestVerification,
-      ],
+      UserDecryptRequestVerification: [...eip712.types.UserDecryptRequestVerification],
     },
     eip712.message,
   );
@@ -217,8 +208,7 @@ export async function userDecryptValue(
     session.startTimestamp,
     session.durationDays,
   );
-  const value =
-    results[normalize(handle) as `0x${string}`] ?? Object.values(results)[0];
+  const value = results[normalize(handle) as `0x${string}`] ?? Object.values(results)[0];
   if (value === undefined) {
     throw new Error("User decryption returned no value for this handle.");
   }

@@ -49,11 +49,7 @@ export function maskHas(mask: bigint, cell: number): boolean {
  * Cells a ship would occupy if placed with its bow at `start`.
  * Returns null when the ship would run off the board.
  */
-export function shipCells(
-  start: number,
-  size: number,
-  horizontal: boolean,
-): number[] | null {
+export function shipCells(start: number, size: number, horizontal: boolean): number[] | null {
   const row = rowOf(start);
   const col = colOf(start);
   if (horizontal && col + size > BOARD_SIZE) return null;

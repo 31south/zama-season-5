@@ -56,10 +56,7 @@ describe("ConfidentialBattleship", function () {
   }
 
   async function placeFleet(gameId: bigint, player: HardhatEthersSigner, cells: number[]) {
-    const enc = await fhevm
-      .createEncryptedInput(battleshipAddress, player.address)
-      .add64(maskOf(cells))
-      .encrypt();
+    const enc = await fhevm.createEncryptedInput(battleshipAddress, player.address).add64(maskOf(cells)).encrypt();
     await (await battleship.connect(player).placeFleet(gameId, enc.handles[0], enc.inputProof)).wait();
   }
 
@@ -209,7 +206,7 @@ describe("ConfidentialBattleship", function () {
 
     const winnerHandle = await battleship.getWinnerCode(gameId);
     const res = await fhevm.publicDecrypt([winnerHandle]);
-    expect(res.clearValues[winnerHandle]).to.eq(0n);
+    expect(res.clearValues[winnerHandle as `0x${string}`]).to.eq(0n);
 
     // The decryption proof is genuine, but winner code 0 means no winner yet.
     await expect(
@@ -240,10 +237,12 @@ describe("ConfidentialBattleship", function () {
     // Winner code publicly decrypts to 1 (player1 = Alice)...
     const winnerHandle = await battleship.getWinnerCode(gameId);
     const res = await fhevm.publicDecrypt([winnerHandle]);
-    expect(res.clearValues[winnerHandle]).to.eq(1n);
+    expect(res.clearValues[winnerHandle as `0x${string}`]).to.eq(1n);
 
     // ...and anyone can finalize: the contract verifies the KMS signatures onchain.
-    await expect(battleship.connect(signers.deployer).finalizeGame(gameId, res.abiEncodedClearValues, res.decryptionProof))
+    await expect(
+      battleship.connect(signers.deployer).finalizeGame(gameId, res.abiEncodedClearValues, res.decryptionProof),
+    )
       .to.emit(battleship, "GameFinished")
       .withArgs(gameId, signers.alice.address);
 

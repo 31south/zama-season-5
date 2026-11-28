@@ -1,110 +1,81 @@
-# FHEVM Hardhat Template
+# Confidential Battleship
 
-A Hardhat-based template for developing Fully Homomorphic Encryption (FHE) enabled Solidity smart contracts using the
-FHEVM protocol by Zama.
+Two-player Battleship on a 6×6 board where **both fleets live onchain encrypted**. Shots are resolved under fully
+homomorphic encryption (Zama's FHEVM) and only the hit/miss result of the fired cell ever becomes public. The game
+cannot exist on a transparent chain — if the boards were public, there would be no game.
 
-## Quick Start
+Built for the **Zama Developer Program — Mainnet Season 5 (Confidential Gaming)**, targeting deployment on Ethereum
+Sepolia.
 
-For detailed instructions see:
-[FHEVM Hardhat Quick Start Tutorial](https://docs.zama.ai/protocol/solidity-guides/getting-started/quick-start-tutorial)
+## How it works
 
-### Prerequisites
+- Each fleet is a single encrypted 64-bit bitmask (`euint64`): 36 cells, ships of sizes 3 + 2 + 2 = 7 occupied cells.
+- `createGame()` / `joinGame(gameId)` — two players, many concurrent games.
+- `placeFleet(gameId, encBoard, inputProof)` — fleets submitted encrypted. The contract counts occupied cells under FHE;
+  an illegal fleet is replaced with a fully-occupied board, so cheating only hurts the cheater.
+- `fire(gameId, cell)` — strict alternation; hit/miss computed under FHE and made publicly decryptable. Nothing else
+  about either board leaks.
+- `finalizeGame(gameId, cleartexts, decryptionProof)` — the winner code is publicly decrypted through the relayer and
+  verified onchain against the KMS signatures, so the outcome cannot be forged.
 
-- **Node.js**: Version 20 or higher
-- **npm or yarn/pnpm**: Package manager
+Full design notes: [`BATTLESHIP.md`](./BATTLESHIP.md). Frontend details: [`frontend/README.md`](./frontend/README.md).
 
-### Installation
+## Repository layout
 
-1. **Install dependencies**
+| Path                                   | Contents                                                   |
+| -------------------------------------- | ---------------------------------------------------------- |
+| `contracts/ConfidentialBattleship.sol` | The game contract                                          |
+| `test/ConfidentialBattleship.ts`       | Mock test suite (8 tests, `@fhevm/hardhat-plugin`)         |
+| `deploy/deployBattleship.ts`           | Sepolia deployment script (tag `ConfidentialBattleship`)   |
+| `frontend/`                            | Vite + React + TypeScript UI using `@zama-fhe/relayer-sdk` |
 
-   ```bash
-   npm install
-   ```
+## Run the tests
 
-2. **Set up environment variables**
-
-   ```bash
-   npx hardhat vars set MNEMONIC
-
-   # Set your Infura API key for network access
-   npx hardhat vars set INFURA_API_KEY
-
-   # Optional: Set Etherscan API key for contract verification
-   npx hardhat vars set ETHERSCAN_API_KEY
-   ```
-
-3. **Compile and test**
-
-   ```bash
-   npm run compile
-   npm run test
-   ```
-
-4. **Deploy to local network**
-
-   ```bash
-   # Start a local FHEVM-ready node
-   npx hardhat node
-   # Deploy to local network
-   npx hardhat deploy --network localhost
-   ```
-
-5. **Deploy to Sepolia Testnet**
-
-   ```bash
-   # Deploy to Sepolia
-   npx hardhat deploy --network sepolia
-   # Verify contract on Etherscan
-   npx hardhat verify --network sepolia <CONTRACT_ADDRESS>
-   ```
-
-6. **Test on Sepolia Testnet**
-
-   ```bash
-   # Once deployed, you can run a simple test on Sepolia.
-   npx hardhat test --network sepolia
-   ```
-
-## 📁 Project Structure
-
-```
-fhevm-hardhat-template/
-├── contracts/           # Smart contract source files
-│   └── FHECounter.sol   # Example FHE counter contract
-├── deploy/              # Deployment scripts
-├── tasks/               # Hardhat custom tasks
-├── test/                # Test files
-├── hardhat.config.ts    # Hardhat configuration
-└── package.json         # Dependencies and scripts
+```bash
+npm install
+npx hardhat compile
+npx hardhat test test/ConfidentialBattleship.ts   # 8/8 passing
 ```
 
-## 📜 Available Scripts
+Tests run against the FHEVM mock — local, no network, no keys. They cover phase transitions, legal/illegal fleet
+handling, hit/miss resolution with turn alternation, double-fire and off-board reverts, fleet privacy (an opponent
+decryption attempt fails), premature-finalize revert, and a complete game played to a verified winner.
 
-| Script             | Description              |
-| ------------------ | ------------------------ |
-| `npm run compile`  | Compile all contracts    |
-| `npm run test`     | Run all tests            |
-| `npm run coverage` | Generate coverage report |
-| `npm run lint`     | Run linting checks       |
-| `npm run clean`    | Clean build artifacts    |
+## Deploy to Sepolia
 
-## 📚 Documentation
+Set your own vars first — the config falls back to a public test mnemonic and a placeholder Infura key if these are
+unset:
 
-- [FHEVM Documentation](https://docs.zama.ai/fhevm)
-- [FHEVM Hardhat Setup Guide](https://docs.zama.ai/protocol/solidity-guides/getting-started/setup)
-- [FHEVM Testing Guide](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat/write_test)
-- [FHEVM Hardhat Plugin](https://docs.zama.ai/protocol/solidity-guides/development-guide/hardhat)
+```bash
+npx hardhat vars set MNEMONIC
+npx hardhat vars set INFURA_API_KEY
+npx hardhat deploy --network sepolia --tags ConfidentialBattleship
+```
 
-## 📄 License
+Fund the deployer (account 0 of the mnemonic) with Sepolia ETH first. Then set `VITE_CONTRACT_ADDRESS` in
+`frontend/.env` (see `frontend/.env.example`) and run `npm run build` in `frontend/`.
 
-This project is licensed under the BSD-3-Clause-Clear License. See the [LICENSE](LICENSE) file for details.
+## Frontend
 
-## 🆘 Support
+```bash
+cd frontend
+npm install
+cp .env.example .env   # fill in VITE_CONTRACT_ADDRESS after deployment
+npm run dev            # http://localhost:5173
+```
 
-- **GitHub Issues**: [Report bugs or request features](https://github.com/zama-ai/fhevm/issues)
-- **Documentation**: [FHEVM Docs](https://docs.zama.ai)
-- **Community**: [Zama Discord](https://discord.gg/zama)
+Sepolia is required for real gameplay: fleet encryption and decryption go through Zama's relayer, which only serves real
+networks. See `frontend/README.md` for the full UI-to-contract mapping and hosting notes (COOP/COEP headers).
 
----
+## Status
 
-**Built with ❤️ by the Zama team**
+- ✅ Contract + mock tests (8/8)
+- ✅ Frontend (build clean; full game smoke-tested on a local chain; relayer round-trip verified against live Sepolia)
+- ⏳ Sepolia deployment + live two-wallet playtest
+- ⏳ Demo site, video pitch, submission
+
+## Credits
+
+Scaffolded from Zama's official [fhevm-hardhat-template](https://github.com/zama-ai/fhevm-hardhat-template)
+(`@fhevm/solidity` v0.11). The template's `FHECounter` example is still present for reference but is not part of the
+game.

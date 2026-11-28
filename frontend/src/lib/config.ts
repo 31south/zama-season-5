@@ -8,13 +8,9 @@
  * only exists for real networks — those steps are disabled on 31337.
  */
 
-export const CONTRACT_ADDRESS: string = (
-  import.meta.env.VITE_CONTRACT_ADDRESS ?? ""
-).trim();
+export const CONTRACT_ADDRESS: string = (import.meta.env.VITE_CONTRACT_ADDRESS ?? "").trim();
 
-export const EXPECTED_CHAIN_ID: number = Number(
-  import.meta.env.VITE_CHAIN_ID ?? 11155111,
-);
+export const EXPECTED_CHAIN_ID: number = Number(import.meta.env.VITE_CHAIN_ID ?? 11155111);
 
 export interface NetworkInfo {
   chainId: number;
