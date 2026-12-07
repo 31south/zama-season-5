@@ -71,7 +71,9 @@ networks. See `frontend/README.md` for the full UI-to-contract mapping and hosti
 
 - ✅ Contract + mock tests (8/8)
 - ✅ Frontend (build clean; full game smoke-tested on a local chain; relayer round-trip verified against live Sepolia)
-- ⏳ Sepolia deployment + live two-wallet playtest
+- ✅ Sepolia deployment — `0x61e1eAE480a3fA87AA79ed3b054Fb3aE8E1b6909`
+  ([Sepolia Etherscan](https://sepolia.etherscan.io/address/0x61e1eAE480a3fA87AA79ed3b054Fb3aE8E1b6909))
+- ⏳ Live two-wallet playtest on Sepolia
 - ⏳ Demo site, video pitch, submission
 
 ## Credits
